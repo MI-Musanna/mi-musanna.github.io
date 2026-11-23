@@ -11,11 +11,11 @@
     --bg-obsidian-surface: #0d121c;
     --bg-obsidian-elevated: #111827;
     
-    /* High-Performance Obsidian Surfaces (Zero GPU Blur Cost) */
-    --bg-card: rgba(13, 18, 28, 0.85);
-    --bg-card-hover: rgba(22, 33, 58, 0.92);
-    --bg-nav: rgba(7, 10, 15, 0.88);
-    --bg-dock: rgba(13, 18, 28, 0.94);
+    /* High-Performance Obsidian Surfaces (Zero GPU Blur Cost, Locked 60fps) */
+    --bg-card: rgba(13, 18, 28, 0.92);
+    --bg-card-hover: rgba(22, 33, 58, 0.95);
+    --bg-nav: rgba(7, 10, 15, 0.92);
+    --bg-dock: rgba(13, 18, 28, 0.96);
     
     /* Primary Accent: Cyber Mint / Emerald Glow */
     --accent-mint: #10b981;
@@ -76,10 +76,10 @@ html {
 }
 
 body {
-    background: radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
-                radial-gradient(circle at 90% 20%, rgba(245, 158, 11, 0.04) 0%, transparent 35%),
-                #070a0f;
-    background-attachment: fixed;
+    background-color: #070a0f;
+    background-image: 
+        radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 20%, rgba(245, 158, 11, 0.04) 0%, transparent 35%);
     color: var(--text-primary);
     font-family: var(--font-body);
     line-height: 1.65;
@@ -358,31 +358,84 @@ main {
     transform: translateY(-7px) rotate(-45deg);
 }
 
-/* --- 4. HERO SECTION --- */
+/* --- 4. NEXT-GEN ASYMMETRIC BENTO & ORBITAL HERO SECTION (LOCKED 60FPS) --- */
 .hero-section {
-    min-height: 100vh;
+    position: relative;
+    min-height: calc(100vh - 70px);
     display: flex;
     align-items: center;
+    justify-content: center;
     padding: 140px 6% 60px;
     max-width: 1320px;
     margin: 0 auto;
+    overflow-x: clip; /* Strict guard against horizontal scrollbar jitter from orbital arc */
 }
 
-.hero-container {
+/* Background Focal Element: Emerald-to-Amber Orbital Horizon Arc (Zero Heavy Blurs, 60fps locked) */
+.hero-orbital-wrapper {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1440px;
+    height: 480px;
+    pointer-events: none;
+    z-index: 0;
+    overflow-x: clip;
+}
+
+.orbital-arc-canvas {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.orbital-svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.92;
+}
+
+/* Asymmetric Bento Hero Grid (12-Column System) */
+.hero-bento-grid {
+    position: relative;
+    z-index: 1;
     width: 100%;
     display: grid;
-    grid-template-columns: 1.25fr 0.95fr;
-    gap: 60px;
-    align-items: center;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: auto;
+    gap: 24px;
+    align-items: stretch;
 }
 
-.hero-content {
+/* Base Bento Tile Surface */
+.bento-tile {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--card-shadow);
+    transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
+}
+
+.bento-tile:hover {
+    border-color: rgba(16, 185, 129, 0.25);
+    box-shadow: var(--card-shadow-hover);
+}
+
+/* Bento Tile A: Main Identity Card (Span 7 cols) */
+.bento-tile-main {
+    grid-column: span 7;
+    padding: 44px 40px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: flex-start;
 }
 
-/* Radar Availability Status */
+/* Availability Radar Badge */
 .status-pill {
     display: inline-flex;
     align-items: center;
@@ -410,12 +463,12 @@ main {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    border: 2px solid var(--accent-mint-glow);
-    animation: radarPulse 2s infinite ease-out;
+    border: 1.5px solid var(--accent-mint-glow);
+    animation: radarPulse 2.2s infinite ease-out;
 }
 
 @keyframes radarPulse {
-    0% { transform: scale(0.5); opacity: 1; }
+    0% { transform: scale(0.6); opacity: 0.9; }
     100% { transform: scale(2.2); opacity: 0; }
 }
 
@@ -423,132 +476,94 @@ main {
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--accent-mint-glow);
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
+    font-family: var(--font-body);
 }
 
-.hero-greeting {
-    font-family: var(--font-mono);
-    color: var(--accent-mint-glow);
-    font-size: 1.1rem;
-    margin-bottom: 8px;
-    font-weight: 500;
-}
-
+/* Oversized Editorial Display Typography */
 .hero-name {
-    font-size: clamp(2.8rem, 5.5vw, 4.4rem);
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    line-height: 1.1;
-    margin-bottom: 12px;
-    background: linear-gradient(135deg, #ffffff 40%, #94a3b8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-.hero-headline {
-    font-size: clamp(1.2rem, 2.2vw, 1.7rem);
-    color: var(--text-secondary);
-    font-weight: 500;
-    margin-bottom: 20px;
-    line-height: 1.35;
-}
-
-.highlight-emerald {
-    color: var(--accent-mint-glow);
+    font-family: var(--font-heading);
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
     font-weight: 700;
-    text-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    letter-spacing: -1.5px;
+    line-height: 1.08;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.hero-subtitle {
+    font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+    color: var(--accent-mint-glow);
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 18px;
+}
+
+.hero-sub-divider {
+    color: var(--text-muted);
+    font-weight: 400;
+    margin: 0 6px;
 }
 
 .hero-bio {
     color: var(--text-secondary);
-    font-size: 1.08rem;
-    line-height: 1.75;
+    font-size: 1.05rem;
+    line-height: 1.7;
     max-width: 620px;
-    margin-bottom: 28px;
+    margin-bottom: 32px;
 }
 
-/* Tech Pills Strip */
-.tech-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 34px;
-}
-
-.tech-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 14px;
-    border-radius: var(--radius-sm);
-    background: var(--bg-card);
-    border: 1px solid var(--border-card);
-    color: var(--text-secondary);
-    font-size: 0.82rem;
-    font-family: var(--font-mono);
-    transition: var(--trans-fast);
-}
-
-.tech-pill:hover {
-    border-color: var(--mint-border);
-    color: var(--accent-mint-glow);
-    background: rgba(16, 185, 129, 0.08);
-}
-
-.tech-pill ion-icon {
-    font-size: 0.95rem;
-    color: var(--accent-mint-glow);
-}
-
-/* Hero CTA Buttons - Exclusive Download CV + Explore Projects */
+/* Hero CTA Buttons */
 .hero-cta-group {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
     align-items: center;
+    margin-top: auto;
 }
 
 .btn-primary {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 14px 30px;
+    padding: 13px 28px;
     border-radius: var(--radius-md);
     background: var(--accent-mint);
     color: var(--bg-void);
-    font-weight: 700;
-    font-size: 0.98rem;
-    box-shadow: var(--mint-glow-shadow);
-    transition: var(--trans-smooth);
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+    transition: var(--trans-fast);
 }
 
 .btn-primary:hover {
     background: var(--accent-mint-glow);
     transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
 }
 
 .btn-primary ion-icon {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     transition: transform var(--trans-fast);
 }
+
 .btn-primary:hover ion-icon {
-    transform: translateX(4px);
+    transform: translateX(3px);
 }
 
 .btn-secondary {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    padding: 14px 28px;
+    padding: 13px 26px;
     border-radius: var(--radius-md);
     background: var(--bg-card);
     border: 1px solid var(--border-card-light);
     color: var(--text-primary);
     font-weight: 600;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     box-shadow: var(--card-shadow);
-    transition: var(--trans-smooth);
+    transition: var(--trans-fast);
 }
 
 .btn-secondary:hover {
@@ -558,108 +573,142 @@ main {
     box-shadow: var(--card-shadow-hover);
 }
 
-/* Hero Visual & Profile Frame (Zero Idle Overdraw) */
-.hero-visual {
-    position: relative;
+/* Bento Tile B: Visual Profile Tile (Span 5 cols) */
+.bento-tile-profile {
+    grid-column: span 5;
+    padding: 24px;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
-}
-
-.profile-frame {
     position: relative;
-    width: 340px;
-    height: 340px;
+    overflow: hidden;
 }
 
-/* Static, High-Performance Gradient Ring */
-.frame-ambient-ring {
-    position: absolute;
-    inset: -6px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(245, 158, 11, 0.25));
-    box-shadow: 0 0 30px rgba(16, 185, 129, 0.22);
-}
-
-.frame-border {
+.profile-portrait-wrap {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-    padding: 5px;
-    background: linear-gradient(135deg, var(--accent-mint), rgba(255,255,255,0.1), var(--accent-amber));
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.profile-img {
+.profile-portrait-frame {
+    position: relative;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: var(--radius-md);
+    overflow: hidden;
     background-color: var(--bg-obsidian-surface);
 }
 
-/* Static Micro Badges (Zero Idle Continuous Repaints) */
-.floating-badge {
+.profile-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+    transition: transform 0.35s ease-out;
+}
+
+.bento-tile-profile:hover .profile-portrait-img {
+    transform: scale(1.02);
+}
+
+/* Corner Coordinates Badge ("Savar, Dhaka // BD") */
+.profile-coord-badge {
     position: absolute;
-    display: flex;
+    bottom: 14px;
+    right: 14px;
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 18px;
-    border-radius: var(--radius-lg);
-    background: var(--bg-card);
-    border: 1px solid var(--border-card-light);
-    box-shadow: var(--card-shadow);
-    z-index: 2;
-}
-
-.badge-location {
-    bottom: -15px;
-    left: -20px;
-}
-
-.badge-focus {
-    top: 15px;
-    right: -25px;
-}
-
-.badge-icon-box {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-}
-
-.badge-icon-box.mint {
-    background: var(--mint-dim);
-    color: var(--accent-mint-glow);
-    border: 1px solid var(--mint-border);
-}
-
-.badge-icon-box.amber {
-    background: var(--amber-dim);
-    color: var(--accent-amber-glow);
-    border: 1px solid var(--amber-border);
-}
-
-.badge-text {
-    display: flex;
-    flex-direction: column;
-}
-
-.badge-title {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.badge-subtitle {
-    font-size: 0.75rem;
-    color: var(--text-muted);
+    gap: 7px;
+    padding: 6px 12px;
+    background: rgba(7, 10, 15, 0.92);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 6px;
     font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--accent-mint-glow);
+    letter-spacing: 0.4px;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.coord-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-mint-glow);
+    display: inline-block;
+}
+
+/* Bento Tile C: Modular Horizontal Stack & Status Strip (Span 12 cols) */
+.bento-tile-stack {
+    grid-column: span 12;
+    padding: 18px 28px;
+}
+
+.stack-strip-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+
+.stack-strip-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stack-strip-lead ion-icon {
+    font-size: 1.05rem;
+    color: var(--accent-mint-glow);
+}
+
+.stack-pills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.stack-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-card-light);
+    color: var(--text-primary);
+    font-size: 0.84rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    transition: var(--trans-fast);
+}
+
+.stack-pill:hover {
+    border-color: var(--mint-border);
+    color: var(--accent-mint-glow);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.stack-pill ion-icon {
+    font-size: 1rem;
+    color: var(--accent-mint-glow);
 }
 
 /* --- 5. METRICS STRIP --- */
@@ -1979,13 +2028,11 @@ main {
 
 /* Laptops & Standard Desktop (max-width: 1200px) */
 @media (max-width: 1200px) {
-    .hero-container {
-        grid-template-columns: 1.15fr 0.85fr;
-        gap: 40px;
+    .bento-tile-main {
+        padding: 38px 32px;
     }
-    .profile-frame {
-        width: 300px;
-        height: 300px;
+    .profile-portrait-wrap {
+        min-height: 340px;
     }
     .projects-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -2003,19 +2050,21 @@ main {
     .navbar {
         padding: 14px 20px;
     }
-    .hero-container {
+    .hero-bento-grid {
         grid-template-columns: 1fr;
-        text-align: center;
-        gap: 50px;
+        gap: 20px;
     }
-    .hero-content {
-        align-items: center;
+    .bento-tile-main,
+    .bento-tile-profile,
+    .bento-tile-stack {
+        grid-column: span 12;
     }
-    .hero-cta-group {
-        justify-content: center;
-    }
-    .hero-visual {
+    .bento-tile-profile {
         order: -1;
+    }
+    .profile-portrait-wrap {
+        min-height: 320px;
+        max-height: 380px;
     }
     .bento-wide, .bento-terminal, .bento-small, .bento-publication {
         grid-column: span 12;
@@ -2084,10 +2133,45 @@ main {
     }
 
     .hero-section {
-        padding: 110px 4% 40px;
+        padding: 105px 4% 36px;
+        overflow-x: clip;
+    }
+    .hero-orbital-wrapper {
+        height: 340px;
+        overflow-x: clip;
+    }
+    .hero-bento-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .bento-tile-main,
+    .bento-tile-profile,
+    .bento-tile-stack {
+        grid-column: span 12;
+        width: 100%;
+    }
+    .bento-tile-main {
+        padding: 28px 20px;
     }
     .hero-name {
-        font-size: 2.5rem;
+        font-size: 2.3rem;
+    }
+    .profile-portrait-wrap {
+        min-height: 280px;
+        max-height: 340px;
+    }
+    .stack-strip-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+    .stack-pills-list {
+        width: 100%;
+        gap: 8px;
+    }
+    .stack-pill {
+        font-size: 0.78rem;
+        padding: 6px 12px;
     }
     .projects-grid {
         grid-template-columns: 1fr;
@@ -2129,15 +2213,24 @@ main {
     .brand-logo .logo-text {
         font-size: 1.25rem;
     }
-    .profile-frame {
-        width: 240px;
-        height: 240px;
+    .bento-tile-main {
+        padding: 24px 16px;
     }
     .hero-name {
-        font-size: 2.15rem;
+        font-size: 2rem;
     }
-    .hero-headline {
-        font-size: 1.1rem;
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+    .profile-portrait-wrap {
+        min-height: 240px;
+        max-height: 290px;
+    }
+    .profile-coord-badge {
+        bottom: 10px;
+        right: 10px;
+        font-size: 0.7rem;
+        padding: 4px 8px;
     }
     .hero-cta-group {
         flex-direction: column;
@@ -2146,6 +2239,10 @@ main {
     .hero-cta-group .btn-primary,
     .hero-cta-group .btn-secondary {
         width: 100%;
+        justify-content: center;
+    }
+    .stack-pill {
+        flex: 1 1 auto;
         justify-content: center;
     }
     .bento-card, .tier-block, .contact-info-panel, .contact-form-panel {
