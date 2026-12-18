@@ -3,12 +3,13 @@
  * MAHDI ISLAM | PROFESSIONAL PORTFOLIO
  * Architecture: Ultra-Performance Modular ES6+ Client Engine (60fps)
  * Features:
- *   - Streamlined IntersectionObserver Active ScrollSpy (Zero Layout Thrashing)
+ *   - rAF-Throttled Probe-Line ScrollSpy (Single-Source Active State)
  *   - Native Inertial Momentum Scrolling with Anchor-Exclusive Smooth Scroll
  *   - Instant Category Filtering with GPU-friendly Fade Transitions
+ *   - Mobile Collapsible Narrative & Skill Tier Details Toggles
  *   - Asynchronous Formspree AJAX Submission with Toast Notifications
  *   - Clipboard Coordinate Copying with Real-time Feedback
- *   - Mobile Menu Drawer & Micro-interactions
+ *   - Mobile Menu Drawer (Link, Outside-Click & Escape Close)
  * ==========================================================================
  */
 
@@ -50,111 +51,219 @@ document.addEventListener('DOMContentLoaded', () => {
         }, duration);
     }
 
-    // --- 2. 60FPS ACTIVE SCROLLSPY (STREAMLINED INTERSECTION OBSERVER) ---
+    // --- 2. 60FPS SINGLE-SOURCE SCROLLSPY (rAF-THROTTLED PROBE LINE) ---
     const navLinks = document.querySelectorAll('.nav-link');
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
     const dockItems = document.querySelectorAll('.dock-item');
-    const sections = document.querySelectorAll('section[id]');
+    const sections = Array.from(document.querySelectorAll('section[id]'));
     let lastActiveId = '';
+    let scrollSpyRafId = 0;
+    let scrollSpyLockUntil = 0;
+    let scrollSpyUnlockTimer = 0;
 
     function updateActiveNavigation(activeId) {
-        // Change-guard: only execute when active section genuinely changes
         if (!activeId || activeId === lastActiveId) return;
         lastActiveId = activeId;
 
-        // Desktop navbar links
         navLinks.forEach(link => {
-            if (link.getAttribute('href') === `#${activeId}`) {
-                link.classList.add('active');
-            } else {
-                link.classList.remove('active');
-            }
+            const target = (link.getAttribute('href') || '').replace(/^#/, '');
+            link.classList.toggle('active', target === activeId);
         });
 
-        // Mobile floating dock links
+        sidebarLinks.forEach(link => {
+            const target = link.getAttribute('data-target') || '';
+            link.classList.toggle('active', target === activeId);
+        });
+
         dockItems.forEach(dock => {
-            if (dock.getAttribute('data-target') === activeId) {
-                dock.classList.add('active');
-            } else {
-                dock.classList.remove('active');
-            }
+            const target = dock.getAttribute('data-target') || '';
+            dock.classList.toggle('active', target === activeId);
         });
     }
 
-    const scrollSpyObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                updateActiveNavigation(entry.target.id);
-            }
-        });
-    }, {
-        root: null,
-        rootMargin: '-20% 0px -50% 0px',
-        threshold: [0.2] // Single lean threshold for zero layout thrashing
-    });
+    function computeActiveSection() {
+        scrollSpyRafId = 0;
 
-    sections.forEach(section => scrollSpyObserver.observe(section));
+        if (performance.now() < scrollSpyLockUntil) return;
+        if (sections.length === 0) return;
+
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const docHeight = document.documentElement.scrollHeight;
+
+        // Top boundary guard
+        if (scrollY < 90) {
+            updateActiveNavigation('home');
+            return;
+        }
+
+        // Bottom boundary guard
+        if (window.innerHeight + scrollY >= docHeight - 48) {
+            updateActiveNavigation('contact');
+            return;
+        }
+
+        // Viewport probe line
+        const probeY = scrollY + Math.min(window.innerHeight * 0.35, 280);
+        let activeId = sections[0].id || 'home';
+
+        for (let i = 0; i < sections.length; i++) {
+            const sec = sections[i];
+            const secTop = sec.getBoundingClientRect().top + scrollY;
+            if (secTop <= probeY) {
+                activeId = sec.id;
+            } else {
+                break;
+            }
+        }
+
+        updateActiveNavigation(activeId);
+    }
+
+    function scheduleScrollSpy() {
+        if (scrollSpyRafId) return;
+        scrollSpyRafId = window.requestAnimationFrame(computeActiveSection);
+    }
+
+    function lockScrollSpy(durationMs = 750) {
+        scrollSpyLockUntil = performance.now() + durationMs;
+        if (scrollSpyUnlockTimer) {
+            clearTimeout(scrollSpyUnlockTimer);
+        }
+        scrollSpyUnlockTimer = setTimeout(() => {
+            scrollSpyLockUntil = 0;
+            scheduleScrollSpy();
+        }, durationMs + 16);
+    }
+
+    function releaseScrollSpyLock() {
+        if (scrollSpyLockUntil > 0) {
+            scrollSpyLockUntil = 0;
+            if (scrollSpyUnlockTimer) {
+                clearTimeout(scrollSpyUnlockTimer);
+                scrollSpyUnlockTimer = 0;
+            }
+            scheduleScrollSpy();
+        }
+    }
+
+    window.addEventListener('scroll', scheduleScrollSpy, { passive: true });
+    window.addEventListener('resize', scheduleScrollSpy, { passive: true });
+    window.addEventListener('wheel', releaseScrollSpyLock, { passive: true });
+    window.addEventListener('touchstart', releaseScrollSpyLock, { passive: true });
+
+    // Initial sync on load
+    computeActiveSection();
 
     // --- 3. EXCLUSIVE ANCHOR-CLICK SMOOTH SCROLLING ---
     // Preserves 100% native inertial momentum on mousewheel and touch gestures
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function(e) {
             const href = this.getAttribute('href');
-            if (href && href.startsWith('#') && href.length > 1) {
-                const target = document.querySelector(href);
-                if (target) {
-                    e.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth' });
-                }
+            if (!href || href.length <= 1) return;
+
+            const targetId = href.slice(1);
+            const target = document.getElementById(targetId);
+            if (!target) return;
+
+            e.preventDefault();
+            updateActiveNavigation(targetId);
+            lockScrollSpy(750);
+
+            if (targetId === 'home') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            if (typeof this.blur === 'function') {
+                this.blur();
             }
         });
     });
 
-    dockItems.forEach(dock => {
-        dock.addEventListener('click', function(e) {
-            const targetId = this.getAttribute('data-target');
-            if (targetId) {
-                const target = document.getElementById(targetId);
-                if (target) {
-                    e.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth' });
-                }
-            }
-        });
-    });
-
-    // --- 4. MOBILE MENU TOGGLE ---
+    // --- 4. MOBILE MENU DRAWER (LINK, OUTSIDE-CLICK & ESCAPE) ---
     const mobileToggle = document.getElementById('mobileToggle');
     const navLinksWrapper = document.getElementById('navLinksWrapper');
+    const navbar = document.getElementById('navbar');
+
+    function setMobileMenuOpen(isOpen) {
+        if (!mobileToggle || !navLinksWrapper) return;
+        mobileToggle.classList.toggle('active', isOpen);
+        navLinksWrapper.classList.toggle('open', isOpen);
+        mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
 
     if (mobileToggle && navLinksWrapper) {
-        mobileToggle.addEventListener('click', () => {
-            mobileToggle.classList.toggle('active');
-            navLinksWrapper.classList.toggle('open');
+        mobileToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isCurrentlyOpen = navLinksWrapper.classList.contains('open');
+            setMobileMenuOpen(!isCurrentlyOpen);
         });
 
         // Close mobile drawer when any link is clicked
         navLinks.forEach(link => {
             link.addEventListener('click', () => {
-                mobileToggle.classList.remove('active');
-                navLinksWrapper.classList.remove('open');
+                setMobileMenuOpen(false);
             });
+        });
+
+        // Close on outside click
+        document.addEventListener('click', (e) => {
+            if (!navLinksWrapper.classList.contains('open')) return;
+            if (navbar && !navbar.contains(e.target)) {
+                setMobileMenuOpen(false);
+            }
+        });
+
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && navLinksWrapper.classList.contains('open')) {
+                setMobileMenuOpen(false);
+                mobileToggle.focus();
+            }
         });
     }
 
-    // --- 5. PROJECT CATEGORY FILTERING ---
+    // --- 5. MOBILE DE-CLUTTER TOGGLES (ABOUT READ MORE & SKILLS DETAILS) ---
+    const aboutToggleBtn = document.getElementById('aboutToggleBtn');
+    const aboutCollapseBody = document.getElementById('aboutCollapseBody');
+
+    if (aboutToggleBtn && aboutCollapseBody) {
+        aboutToggleBtn.addEventListener('click', () => {
+            const isExpanded = aboutCollapseBody.classList.toggle('expanded');
+            aboutToggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+            const labelSpan = aboutToggleBtn.querySelector('span');
+            if (labelSpan) {
+                labelSpan.textContent = isExpanded ? 'Show less' : 'Read more';
+            }
+            scheduleScrollSpy();
+        });
+    }
+
+    const tierDetailsButtons = document.querySelectorAll('.tier-details-toggle');
+    tierDetailsButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tierBlock = btn.closest('.tier-block');
+            if (!tierBlock) return;
+            const isShown = tierBlock.classList.toggle('show-details');
+            btn.setAttribute('aria-expanded', isShown ? 'true' : 'false');
+            btn.textContent = isShown ? 'Hide' : 'Details';
+            scheduleScrollSpy();
+        });
+    });
+
+    // --- 6. PROJECT CATEGORY FILTERING ---
     const filterButtons = document.querySelectorAll('#portfolioFilters .filter-btn');
     const projectCards = document.querySelectorAll('.project-card');
 
     if (filterButtons.length > 0 && projectCards.length > 0) {
         filterButtons.forEach(button => {
             button.addEventListener('click', () => {
-                // Set active filter button
                 filterButtons.forEach(btn => btn.classList.remove('active'));
                 button.classList.add('active');
 
                 const selectedCategory = button.getAttribute('data-filter') || 'all';
 
-                // Filter cards with smooth GPU-friendly fade transitions
                 projectCards.forEach(card => {
                     const categories = (card.getAttribute('data-category') || '').toLowerCase().split(/\s+/);
                     const shouldDisplay = (selectedCategory === 'all') || categories.includes(selectedCategory);
@@ -171,9 +280,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (card.classList.contains('fade-out')) {
                                 card.style.display = 'none';
                             }
+                            scheduleScrollSpy();
                         }, 200);
                     }
                 });
+
+                scheduleScrollSpy();
             });
 
             // Keyboard accessibility for filter tabs
@@ -186,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 6. ASYNCHRONOUS FORMSPREE SUBMISSION (AJAX) ---
+    // --- 7. ASYNCHRONOUS FORMSPREE SUBMISSION (AJAX) ---
     const contactForm = document.getElementById('contactForm');
     const submitBtn = document.getElementById('submitBtn');
     const formFeedback = document.getElementById('formFeedback');
@@ -195,14 +307,12 @@ document.addEventListener('DOMContentLoaded', () => {
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // Clear previous feedback
             if (formFeedback) {
                 formFeedback.className = 'form-feedback';
                 formFeedback.style.display = 'none';
                 formFeedback.textContent = '';
             }
 
-            // Set loading state
             submitBtn.disabled = true;
             submitBtn.classList.add('loading');
 
@@ -218,7 +328,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (response.ok) {
-                    // Success state
                     contactForm.reset();
                     if (formFeedback) {
                         formFeedback.className = 'form-feedback success';
@@ -227,7 +336,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     showToast('Transmission received successfully! Thank you.', 'mint');
                 } else {
-                    // Server responded with non-200
                     const data = await response.json().catch(() => null);
                     let errorMessage = 'Oops! There was an issue submitting your transmission. Please email directly.';
                     if (data && data.errors && data.errors.length > 0) {
@@ -241,7 +349,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     showToast('Transmission failed. Direct email available.', 'amber');
                 }
             } catch (networkError) {
-                // Network error
                 if (formFeedback) {
                     formFeedback.className = 'form-feedback error';
                     formFeedback.textContent = 'Network communication failure. Please check your connection or email directly to hello.musanna@proton.me.';
@@ -255,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 7. COPY EMAIL COORDINATES TO CLIPBOARD ---
+    // --- 8. COPY EMAIL COORDINATES TO CLIPBOARD ---
     const copyEmailBtn = document.getElementById('copyEmailBtn');
     const emailCoord = document.getElementById('emailCoord');
 
@@ -266,7 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     await navigator.clipboard.writeText(emailAddress);
                 } else {
-                    // Fallback for non-secure contexts
                     const tempInput = document.createElement('input');
                     tempInput.value = emailAddress;
                     document.body.appendChild(tempInput);
@@ -278,18 +384,6 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (err) {
                 showToast('Unable to copy. Email: ' + emailAddress, 'amber');
             }
-        });
-    }
-
-    // --- 8. BACK TO TOP BUTTON ---
-    const backToTopBtn = document.getElementById('backToTopBtn');
-    if (backToTopBtn) {
-        backToTopBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
         });
     }
 

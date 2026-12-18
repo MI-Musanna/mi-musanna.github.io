@@ -50,6 +50,9 @@
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
+    /* Layout Dimensions */
+    --sidebar-w: 220px;
+
     /* Border Radii */
     --radius-sm: 8px;
     --radius-md: 12px;
@@ -83,7 +86,7 @@ body {
     color: var(--text-primary);
     font-family: var(--font-body);
     line-height: 1.65;
-    overflow-x: hidden;
+    overflow-x: clip;
     min-height: 100vh;
     position: relative;
     touch-action: pan-y;
@@ -130,8 +133,10 @@ button {
     background: rgba(16, 185, 129, 0.25);
     border-radius: var(--radius-full);
 }
-::-webkit-scrollbar-thumb:hover {
-    background: var(--accent-mint);
+@media (hover: hover) and (pointer: fine) {
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-mint);
+    }
 }
 
 /* Selection */
@@ -183,33 +188,159 @@ main {
     line-height: 1.6;
 }
 
-/* --- 3. HEADER & STICKY NAVBAR (ONLY PRESERVED BLUR) --- */
-.header {
+/* --- 3. DESKTOP FIXED SIDEBAR & NON-STICKY HEADER --- */
+.desktop-sidebar {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
+    width: var(--sidebar-w);
+    height: 100vh;
     z-index: 1000;
-    padding: 18px 6%;
-    transition: padding var(--trans-smooth);
+    background: rgba(7, 10, 15, 0.96);
+    border-right: 1px solid var(--border-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 16px;
+}
+
+.sidebar-brand {
+    padding: 4px 8px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: auto 0;
+    width: 100%;
+}
+
+.sidebar-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: background-color var(--trans-fast), color var(--trans-fast);
+}
+
+.sidebar-link .sidebar-icon {
+    flex-shrink: 0;
+}
+
+.sidebar-link.active {
+    background: var(--mint-dim);
+    color: var(--accent-mint-glow);
+    font-weight: 600;
+}
+
+.sidebar-link.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent-mint-glow);
+}
+
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 8px 4px;
+    border-top: 1px solid var(--border-card);
+}
+
+.sidebar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.sidebar-github-link {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-card);
+    flex-shrink: 0;
+    transition: border-color var(--trans-fast), color var(--trans-fast), background-color var(--trans-fast);
+}
+
+.page-shell {
+    margin-left: var(--sidebar-w);
+    width: calc(100% - var(--sidebar-w));
+    min-height: 100vh;
+}
+
+.header {
+    position: relative;
+    width: 100%;
+    z-index: 100;
+    padding: 20px 6% 0;
 }
 
 .navbar {
+    position: relative;
     max-width: 1320px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: var(--bg-nav);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border-card);
     border-radius: var(--radius-lg);
-    padding: 16px 24px;
+    padding: 14px 22px;
     box-shadow: var(--card-shadow);
 }
 
-/* Uncropped, Sharp Brand Logo (Header & Footer) */
+.header-brand {
+    display: none;
+}
+
+.header-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.header-meta-name {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.header-meta-sep {
+    color: var(--accent-mint-glow);
+}
+
+.header-meta-sub {
+    color: var(--text-muted);
+}
+
+.nav-links-wrapper {
+    display: none;
+}
+
+/* Uncropped, Sharp Brand Logo (Header, Sidebar & Footer) */
 .brand-logo,
 .footer-logo {
     display: flex;
@@ -252,7 +383,7 @@ main {
     text-shadow: 0 0 10px var(--accent-mint);
 }
 
-/* Nav Links */
+/* Nav Links (Mobile Drawer) */
 .nav-links {
     display: flex;
     list-style: none;
@@ -269,7 +400,6 @@ main {
     transition: var(--trans-fast);
 }
 
-.nav-link:hover,
 .nav-link.active {
     color: var(--accent-mint-glow);
 }
@@ -287,7 +417,6 @@ main {
     transition: width var(--trans-fast);
 }
 
-.nav-link:hover::after,
 .nav-link.active::after {
     width: 100%;
 }
@@ -314,16 +443,37 @@ main {
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.12);
 }
 
-.btn-header-cta:hover {
-    background: var(--accent-mint);
-    color: var(--bg-void);
-    border-color: var(--accent-mint);
-    box-shadow: var(--mint-glow-shadow);
-    transform: translateY(-2px);
-}
-
 .btn-header-cta .btn-icon {
     font-size: 1.1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .sidebar-link:hover {
+        color: var(--text-primary);
+        background: rgba(255, 255, 255, 0.04);
+    }
+    .sidebar-link.active:hover {
+        color: var(--accent-mint-glow);
+        background: var(--mint-dim);
+    }
+    .sidebar-github-link:hover {
+        color: var(--accent-mint-glow);
+        border-color: var(--mint-border);
+        background: var(--mint-dim);
+    }
+    .nav-link:hover {
+        color: var(--accent-mint-glow);
+    }
+    .nav-link:hover::after {
+        width: 100%;
+    }
+    .btn-header-cta:hover {
+        background: var(--accent-mint);
+        color: var(--bg-void);
+        border-color: var(--accent-mint);
+        box-shadow: var(--mint-glow-shadow);
+        transform: translateY(-2px);
+    }
 }
 
 /* Mobile Toggle Hamburger */
@@ -361,11 +511,10 @@ main {
 /* --- 4. NEXT-GEN ASYMMETRIC BENTO & ORBITAL HERO SECTION (LOCKED 60FPS) --- */
 .hero-section {
     position: relative;
-    min-height: calc(100vh - 70px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 140px 6% 60px;
+    padding: 36px 6% 56px;
     max-width: 1320px;
     margin: 0 auto;
     overflow-x: clip; /* Strict guard against horizontal scrollbar jitter from orbital arc */
@@ -420,9 +569,11 @@ main {
     transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
 }
 
-.bento-tile:hover {
-    border-color: rgba(16, 185, 129, 0.25);
-    box-shadow: var(--card-shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+    .bento-tile:hover {
+        border-color: rgba(16, 185, 129, 0.25);
+        box-shadow: var(--card-shadow-hover);
+    }
 }
 
 /* Bento Tile A: Main Identity Card (Span 7 cols) */
@@ -536,19 +687,9 @@ main {
     transition: var(--trans-fast);
 }
 
-.btn-primary:hover {
-    background: var(--accent-mint-glow);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-}
-
 .btn-primary ion-icon {
     font-size: 1.15rem;
     transition: transform var(--trans-fast);
-}
-
-.btn-primary:hover ion-icon {
-    transform: translateX(3px);
 }
 
 .btn-secondary {
@@ -566,11 +707,21 @@ main {
     transition: var(--trans-fast);
 }
 
-.btn-secondary:hover {
-    border-color: var(--mint-border);
-    color: var(--accent-mint-glow);
-    transform: translateY(-2px);
-    box-shadow: var(--card-shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+        background: var(--accent-mint-glow);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:hover ion-icon {
+        transform: translateX(3px);
+    }
+    .btn-secondary:hover {
+        border-color: var(--mint-border);
+        color: var(--accent-mint-glow);
+        transform: translateY(-2px);
+        box-shadow: var(--card-shadow-hover);
+    }
 }
 
 /* Bento Tile B: Visual Profile Tile (Span 5 cols) */
@@ -614,8 +765,10 @@ main {
     transition: transform 0.35s ease-out;
 }
 
-.bento-tile-profile:hover .profile-portrait-img {
-    transform: scale(1.02);
+@media (hover: hover) and (pointer: fine) {
+    .bento-tile-profile:hover .profile-portrait-img {
+        transform: scale(1.02);
+    }
 }
 
 /* Corner Coordinates Badge ("Savar, Dhaka // BD") */
@@ -700,10 +853,12 @@ main {
     transition: var(--trans-fast);
 }
 
-.stack-pill:hover {
-    border-color: var(--mint-border);
-    color: var(--accent-mint-glow);
-    background: rgba(16, 185, 129, 0.08);
+@media (hover: hover) and (pointer: fine) {
+    .stack-pill:hover {
+        border-color: var(--mint-border);
+        color: var(--accent-mint-glow);
+        background: rgba(16, 185, 129, 0.08);
+    }
 }
 
 .stack-pill ion-icon {
@@ -806,10 +961,20 @@ main {
     transition: var(--trans-smooth);
 }
 
-.bento-card:hover {
-    border-color: var(--mint-border);
-    transform: translateY(-2px);
-    box-shadow: var(--card-shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+    .bento-card:hover {
+        border-color: var(--mint-border);
+        transform: translateY(-2px);
+        box-shadow: var(--card-shadow-hover);
+    }
+}
+
+.mobile-collapse-body {
+    display: block;
+}
+
+.mobile-read-more-btn {
+    display: none;
 }
 
 .bento-wide {
@@ -991,18 +1156,14 @@ main {
     font-weight: 600;
 }
 
-.link-card-action:hover {
-    gap: 12px;
-    text-shadow: 0 0 10px var(--accent-mint);
+@media (hover: hover) and (pointer: fine) {
+    .link-card-action:hover {
+        gap: 12px;
+        text-shadow: 0 0 10px var(--accent-mint);
+    }
 }
 
-/* --- 7. MODERN RENDERING PRIMITIVES (OFFSCREEN MEMORY EFFICIENCY) --- */
-#skills, #portfolio, #contact {
-    content-visibility: auto;
-    contain-intrinsic-size: 1px 600px;
-}
-
-/* --- 8. REDESIGNED BENTO SKILLS MATRIX --- */
+/* --- 7. BENTO SKILLS MATRIX --- */
 .skills-section {
     padding: 60px 6% 90px;
     max-width: 1320px;
@@ -1025,8 +1186,14 @@ main {
     transition: border-color var(--trans-fast);
 }
 
-.tier-block:hover {
-    border-color: rgba(255, 255, 255, 0.14);
+.tier-details-toggle {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tier-block:hover {
+        border-color: rgba(255, 255, 255, 0.14);
+    }
 }
 
 .tier-header {
@@ -1110,13 +1277,15 @@ main {
     transition: transform var(--trans-fast), border-color var(--trans-fast);
 }
 
-.skill-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(16, 185, 129, 0.35);
-}
+@media (hover: hover) and (pointer: fine) {
+    .skill-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(16, 185, 129, 0.35);
+    }
 
-.tier-roadmap .skill-card:hover {
-    border-color: rgba(245, 158, 11, 0.35);
+    .tier-roadmap .skill-card:hover {
+        border-color: rgba(245, 158, 11, 0.35);
+    }
 }
 
 .skill-top {
@@ -1241,8 +1410,18 @@ main {
     outline: none;
 }
 
-.filter-btn:hover {
-    color: var(--text-primary);
+.filter-label-desktop {
+    display: inline;
+}
+
+.filter-label-mobile {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .filter-btn:hover {
+        color: var(--text-primary);
+    }
 }
 
 .filter-btn.active {
@@ -1255,10 +1434,10 @@ main {
     font-size: 1rem;
 }
 
-/* Projects Grid */
+/* Projects Grid (2x2 Balanced Desktop Layout) */
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 28px;
 }
 
@@ -1275,10 +1454,12 @@ main {
     transform: translateY(0);
 }
 
-.project-card:hover {
-    border-color: var(--mint-border);
-    transform: translateY(-3px);
-    box-shadow: var(--card-shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+    .project-card:hover {
+        border-color: var(--mint-border);
+        transform: translateY(-3px);
+        box-shadow: var(--card-shadow-hover);
+    }
 }
 
 .project-card.fade-out {
@@ -1309,8 +1490,10 @@ main {
     transition: transform var(--trans-smooth);
 }
 
-.project-card:hover .project-img {
-    transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) {
+    .project-card:hover .project-img {
+        transform: scale(1.03);
+    }
 }
 
 .project-overlay {
@@ -1379,11 +1562,13 @@ main {
     transition: var(--trans-fast);
 }
 
-.project-icon-link:hover {
-    background: var(--accent-mint);
-    color: var(--bg-void);
-    transform: rotate(45deg);
-    box-shadow: var(--mint-glow-shadow);
+@media (hover: hover) and (pointer: fine) {
+    .project-icon-link:hover {
+        background: var(--accent-mint);
+        color: var(--bg-void);
+        transform: rotate(45deg);
+        box-shadow: var(--mint-glow-shadow);
+    }
 }
 
 .multi-header-links {
@@ -1405,11 +1590,13 @@ main {
     transition: var(--trans-fast);
 }
 
-.action-round-btn:hover {
-    background: var(--accent-mint);
-    color: var(--bg-void);
-    box-shadow: var(--mint-glow-shadow);
-    transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+    .action-round-btn:hover {
+        background: var(--accent-mint);
+        color: var(--bg-void);
+        box-shadow: var(--mint-glow-shadow);
+        transform: translateY(-2px);
+    }
 }
 
 .project-description {
@@ -1459,10 +1646,12 @@ main {
     transition: var(--trans-fast);
 }
 
-.btn-project-primary:hover {
-    background: var(--accent-mint);
-    color: var(--bg-void);
-    box-shadow: var(--mint-glow-shadow);
+@media (hover: hover) and (pointer: fine) {
+    .btn-project-primary:hover {
+        background: var(--accent-mint);
+        color: var(--bg-void);
+        box-shadow: var(--mint-glow-shadow);
+    }
 }
 
 .btn-project-secondary {
@@ -1481,10 +1670,12 @@ main {
     transition: var(--trans-fast);
 }
 
-.btn-project-secondary:hover {
-    border-color: var(--mint-border);
-    color: var(--accent-mint-glow);
-    background: var(--mint-dim);
+@media (hover: hover) and (pointer: fine) {
+    .btn-project-secondary:hover {
+        border-color: var(--mint-border);
+        color: var(--accent-mint-glow);
+        background: var(--mint-dim);
+    }
 }
 
 /* --- 10. CONTACT SECTION --- */
@@ -1543,8 +1734,10 @@ main {
     transition: var(--trans-fast);
 }
 
-.coord-card:hover {
-    border-color: var(--mint-border);
+@media (hover: hover) and (pointer: fine) {
+    .coord-card:hover {
+        border-color: var(--mint-border);
+    }
 }
 
 .coord-icon {
@@ -1593,8 +1786,10 @@ main {
     text-overflow: ellipsis;
 }
 
-.coord-link:hover {
-    color: var(--accent-mint-glow);
+@media (hover: hover) and (pointer: fine) {
+    .coord-link:hover {
+        color: var(--accent-mint-glow);
+    }
 }
 
 .btn-copy-email, .btn-whatsapp-chat {
@@ -1612,10 +1807,12 @@ main {
     flex-shrink: 0;
 }
 
-.btn-copy-email:hover, .btn-whatsapp-chat:hover {
-    color: var(--accent-mint-glow);
-    border-color: var(--mint-border);
-    background: var(--mint-dim);
+@media (hover: hover) and (pointer: fine) {
+    .btn-copy-email:hover, .btn-whatsapp-chat:hover {
+        color: var(--accent-mint-glow);
+        border-color: var(--mint-border);
+        background: var(--mint-dim);
+    }
 }
 
 /* Social Grid */
@@ -1651,12 +1848,14 @@ main {
     color: var(--accent-mint-glow);
 }
 
-.social-link-card:hover {
-    color: #ffffff;
-    border-color: var(--mint-border);
-    background: rgba(16, 185, 129, 0.1);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+@media (hover: hover) and (pointer: fine) {
+    .social-link-card:hover {
+        color: #ffffff;
+        border-color: var(--mint-border);
+        background: rgba(16, 185, 129, 0.1);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
 }
 
 /* Contact Form Panel */
@@ -1775,10 +1974,12 @@ main {
     position: relative;
 }
 
-.btn-submit:hover:not(:disabled) {
-    background: var(--accent-mint-glow);
-    transform: translateY(-2px);
-    box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+@media (hover: hover) and (pointer: fine) {
+    .btn-submit:hover:not(:disabled) {
+        background: var(--accent-mint-glow);
+        transform: translateY(-2px);
+        box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+    }
 }
 
 .btn-submit:disabled {
@@ -1886,11 +2087,13 @@ main {
     transition: var(--trans-fast);
 }
 
-.btn-back-to-top:hover {
-    background: var(--accent-mint);
-    color: var(--bg-void);
-    box-shadow: var(--mint-glow-shadow);
-    transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+    .btn-back-to-top:hover {
+        background: var(--accent-mint);
+        color: var(--bg-void);
+        box-shadow: var(--mint-glow-shadow);
+        transform: translateY(-2px);
+    }
 }
 
 .footer-divider {
@@ -1926,8 +2129,10 @@ main {
     color: var(--text-muted);
 }
 
-.footer-links a:hover {
-    color: var(--accent-mint-glow);
+@media (hover: hover) and (pointer: fine) {
+    .footer-links a:hover {
+        color: var(--accent-mint-glow);
+    }
 }
 
 /* --- 12. MOBILE QUICK-ACTION NAVIGATION DOCK --- */
@@ -1964,9 +2169,16 @@ main {
     font-size: 1.25rem;
 }
 
-.dock-item.active, .dock-item:hover {
+.dock-item.active {
     color: var(--accent-mint-glow);
     background: var(--mint-dim);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .dock-item:hover {
+        color: var(--accent-mint-glow);
+        background: var(--mint-dim);
+    }
 }
 
 /* --- 13. TOAST NOTIFICATIONS --- */
@@ -2026,6 +2238,44 @@ main {
 
 /* --- 14. RESPONSIVE MEDIA QUERIES --- */
 
+/* Slim Icon-Over-Label Desktop Sidebar Rail (993px - 1199px) */
+@media (min-width: 993px) and (max-width: 1199px) {
+    :root {
+        --sidebar-w: 88px;
+    }
+    .desktop-sidebar {
+        padding: 20px 8px;
+        align-items: center;
+    }
+    .sidebar-brand {
+        flex-direction: column;
+        gap: 4px;
+        padding: 0;
+    }
+    .sidebar-brand .logo-text {
+        font-size: 1.05rem;
+        letter-spacing: 0.5px;
+    }
+    .sidebar-link {
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        padding: 10px 6px;
+        font-size: 0.7rem;
+        text-align: center;
+    }
+    .sidebar-footer {
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 0 0;
+        width: 100%;
+    }
+    .sidebar-status {
+        font-size: 0.65rem;
+        gap: 5px;
+    }
+}
+
 /* Laptops & Standard Desktop (max-width: 1200px) */
 @media (max-width: 1200px) {
     .bento-tile-main {
@@ -2042,13 +2292,30 @@ main {
     }
 }
 
-/* Tablets (max-width: 992px) */
+/* Tablets & Mobile Drawer Breakpoint (max-width: 992px) */
 @media (max-width: 992px) {
+    .desktop-sidebar {
+        display: none;
+    }
+    .page-shell {
+        margin-left: 0;
+        width: 100%;
+    }
     .header {
-        padding: 14px 4%;
+        padding: 14px 4% 0;
     }
     .navbar {
         padding: 14px 20px;
+    }
+    .header-brand {
+        display: flex;
+    }
+    .header-meta,
+    .nav-actions .btn-header-cta {
+        display: none;
+    }
+    .hero-section {
+        padding: 28px 4% 44px;
     }
     .hero-bento-grid {
         grid-template-columns: 1fr;
@@ -2083,7 +2350,7 @@ main {
     .nav-links-wrapper.open {
         display: block;
         position: absolute;
-        top: 76px;
+        top: calc(100% + 10px);
         left: 0;
         width: 100%;
         background: rgba(10, 14, 23, 0.98);
@@ -2108,10 +2375,10 @@ main {
 /* Small Tablets & Large Phones (max-width: 768px) */
 @media (max-width: 768px) {
     .header {
-        padding: 12px 16px;
+        padding: 12px 4% 0;
     }
     .navbar {
-        padding: 14px 20px;
+        padding: 12px 16px;
         justify-content: space-between;
     }
     .brand-logo,
@@ -2128,21 +2395,17 @@ main {
         font-size: 1.3rem;
     }
 
-    .nav-actions .btn-header-cta {
-        display: none;
-    }
-
     .hero-section {
-        padding: 105px 4% 36px;
+        padding: 20px 4% 28px;
         overflow-x: clip;
     }
     .hero-orbital-wrapper {
-        height: 340px;
+        height: 300px;
         overflow-x: clip;
     }
     .hero-bento-grid {
         grid-template-columns: 1fr;
-        gap: 16px;
+        gap: 14px;
     }
     .bento-tile-main,
     .bento-tile-profile,
@@ -2151,40 +2414,292 @@ main {
         width: 100%;
     }
     .bento-tile-main {
-        padding: 28px 20px;
+        padding: 24px 18px;
+    }
+    .bento-tile-profile {
+        padding: 20px 16px;
+    }
+    .bento-tile-stack {
+        padding: 14px 16px;
     }
     .hero-name {
-        font-size: 2.3rem;
+        font-size: 2.2rem;
     }
+    .hero-bio {
+        font-size: 0.96rem;
+        margin-bottom: 22px;
+    }
+    .status-pill {
+        margin-bottom: 16px;
+    }
+
+    /* Circular Mobile Profile Portrait */
     .profile-portrait-wrap {
-        min-height: 280px;
-        max-height: 340px;
+        flex-direction: column;
+        min-height: auto;
+        max-height: none;
     }
+    .profile-portrait-frame {
+        width: 190px;
+        height: 190px;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+    }
+    .profile-portrait-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        object-position: center 20%;
+    }
+    .profile-coord-badge {
+        position: static;
+        margin-top: 12px;
+        border-radius: 9999px;
+    }
+
     .stack-strip-inner {
         flex-direction: column;
         align-items: flex-start;
-        gap: 14px;
+        gap: 12px;
     }
     .stack-pills-list {
         width: 100%;
         gap: 8px;
     }
     .stack-pill {
+        font-size: 0.76rem;
+        padding: 6px 11px;
+    }
+
+    /* Metrics Strip 2x2 */
+    .metrics-section {
+        margin: 8px auto 36px;
+        padding: 0 4%;
+    }
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+        padding: 16px;
+    }
+    .metric-card {
+        gap: 10px;
+    }
+    .metric-icon-wrap {
+        width: 38px;
+        height: 38px;
+        font-size: 1.15rem;
+    }
+    .metric-val {
+        font-size: 1.25rem;
+    }
+    .metric-label {
         font-size: 0.78rem;
-        padding: 6px 12px;
+    }
+    .metric-sub {
+        display: none;
+    }
+
+    /* Tightened Section Headers & Spacing */
+    .section-header {
+        margin: 0 auto 28px;
+        padding: 0 8px;
+    }
+    .section-chip {
+        margin-bottom: 10px;
+    }
+    .section-desc {
+        font-size: 0.94rem;
+    }
+
+    /* About Mobile De-Clutter */
+    .about-section {
+        padding: 36px 4% 44px;
+    }
+    .bento-container {
+        gap: 16px;
+    }
+    .bento-card {
+        padding: 22px 18px;
+    }
+    .mobile-collapse-body {
+        display: none;
+    }
+    .mobile-collapse-body.expanded {
+        display: block;
+    }
+    .mobile-read-more-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 4px;
+        padding: 6px 14px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--mint-border);
+        background: var(--mint-dim);
+        color: var(--accent-mint-glow);
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+    .mobile-read-more-btn ion-icon {
+        font-size: 0.95rem;
+        transition: transform var(--trans-fast);
+    }
+    .mobile-read-more-btn[aria-expanded="true"] ion-icon {
+        transform: rotate(180deg);
+    }
+
+    /* Skills Mobile 2-Col Mini-Grid & Details Toggle */
+    .skills-section {
+        padding: 36px 4% 48px;
+    }
+    .matrix-container {
+        gap: 20px;
+    }
+    .tier-block {
+        padding: 18px 14px;
+    }
+    .tier-header {
+        margin-bottom: 14px;
+    }
+    .tier-title {
+        font-size: 1.18rem;
+    }
+    .tier-meta,
+    .tier-description,
+    .skill-summary,
+    .skill-tags {
+        display: none;
+    }
+    .tier-details-toggle {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border-card-light);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 600;
+    }
+    .tier-block.show-details .tier-details-toggle {
+        border-color: var(--mint-border);
+        color: var(--accent-mint-glow);
+        background: var(--mint-dim);
+    }
+    .tier-block.show-details .tier-description {
+        display: block;
+        font-size: 0.86rem;
+        margin-bottom: 14px;
+    }
+    .tier-block.show-details .skill-summary {
+        display: block;
+        font-size: 0.78rem;
+        margin-top: 6px;
+        margin-bottom: 10px;
+    }
+    .tier-block.show-details .skill-tags {
+        display: flex;
+    }
+    .skills-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    .skill-card {
+        padding: 12px;
+        min-width: 0;
+    }
+    .skill-top {
+        margin-bottom: 8px;
+    }
+    .skill-icon-box {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+    .skill-name {
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+
+    /* Portfolio Mobile Single-Row Scrollable Filter & 2-Line Clamp */
+    .portfolio-section {
+        padding: 36px 4% 48px;
+    }
+    .filter-wrapper {
+        margin-bottom: 24px;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .filter-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        max-width: 100%;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 5px;
+    }
+    .filter-nav::-webkit-scrollbar {
+        display: none;
+    }
+    .filter-btn {
+        flex-shrink: 0;
+        padding: 7px 14px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+    .filter-label-desktop {
+        display: none;
+    }
+    .filter-label-mobile {
+        display: inline;
     }
     .projects-grid {
         grid-template-columns: 1fr;
+        gap: 18px;
     }
-    .metrics-grid {
-        grid-template-columns: 1fr;
-        padding: 20px;
+    .project-body {
+        padding: 18px 16px;
+    }
+    .project-description {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-bottom: 14px;
+    }
+    .project-tags {
+        margin-bottom: 16px;
+    }
+
+    /* Contact Mobile 3-Column Icon-Over-Label Socials */
+    .contact-section {
+        padding: 36px 4% 56px;
+    }
+    .contact-wrapper {
+        gap: 20px;
+    }
+    .contact-info-panel,
+    .contact-form-panel {
+        padding: 20px 16px;
     }
     .form-row {
         grid-template-columns: 1fr;
     }
     .socials-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    .social-link-card {
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        padding: 10px 6px;
+        gap: 6px;
+        font-size: 0.76rem;
     }
     .floating-badge {
         display: none;
@@ -2195,42 +2710,36 @@ main {
         left: 16px;
     }
     .footer {
-        padding-bottom: 95px;
+        padding: 28px 4% 92px;
     }
     body {
-        padding-bottom: 95px;
+        padding-bottom: 92px;
     }
 }
 
 /* Compact Mobile (max-width: 480px / down to 360px) */
 @media (max-width: 480px) {
     .header {
-        padding: 10px 14px;
+        padding: 10px 14px 0;
     }
     .navbar {
-        padding: 12px 18px;
+        padding: 12px 16px;
     }
     .brand-logo .logo-text {
         font-size: 1.25rem;
     }
     .bento-tile-main {
-        padding: 24px 16px;
+        padding: 22px 16px;
     }
     .hero-name {
         font-size: 2rem;
     }
     .hero-subtitle {
-        font-size: 1rem;
-    }
-    .profile-portrait-wrap {
-        min-height: 240px;
-        max-height: 290px;
+        font-size: 0.96rem;
     }
     .profile-coord-badge {
-        bottom: 10px;
-        right: 10px;
-        font-size: 0.7rem;
-        padding: 4px 8px;
+        font-size: 0.72rem;
+        padding: 5px 12px;
     }
     .hero-cta-group {
         flex-direction: column;
@@ -2246,18 +2755,7 @@ main {
         justify-content: center;
     }
     .bento-card, .tier-block, .contact-info-panel, .contact-form-panel {
-        padding: 20px 16px;
-    }
-    .socials-grid {
-        grid-template-columns: 1fr;
-    }
-    .filter-nav {
-        border-radius: var(--radius-md);
-        justify-content: center;
-    }
-    .filter-btn {
-        padding: 6px 12px;
-        font-size: 0.8rem;
+        padding: 18px 14px;
     }
     .mobile-dock {
         padding: 6px 12px;
@@ -2269,5 +2767,13 @@ main {
     }
     .dock-item ion-icon {
         font-size: 1.15rem;
+    }
+}
+
+/* Extra-Small Devices (max-width: 400px) */
+@media (max-width: 400px) {
+    .profile-portrait-frame {
+        width: 168px;
+        height: 168px;
     }
 }

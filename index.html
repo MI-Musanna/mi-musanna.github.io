@@ -33,7 +33,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="style.css?v=2026.5">
+    <link rel="stylesheet" href="style.css?v=2026.6">
     
     <!-- Ionicons -->
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
@@ -41,15 +41,83 @@
 </head>
 <body>
 
-    <!-- Header & Sticky Navbar -->
+    <!-- Desktop Fixed Left Sidebar (>= 993px) -->
+    <aside class="desktop-sidebar" aria-label="Primary sidebar navigation">
+        <a href="#home" class="brand-logo sidebar-brand" aria-label="Mahdi Islam Musanna Portfolio Home">
+            <div class="logo-badge">
+                <img src="favicon.png" alt="MI Emblem" class="logo-img">
+            </div>
+            <span class="logo-text">MI<span class="mint-dot">.</span></span>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Section navigation">
+            <a href="#home" class="sidebar-link active" data-target="home">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path>
+                </svg>
+                <span class="sidebar-label">Home</span>
+            </a>
+            <a href="#about" class="sidebar-link" data-target="about">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path>
+                </svg>
+                <span class="sidebar-label">About</span>
+            </a>
+            <a href="#skills" class="sidebar-link" data-target="skills">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <span class="sidebar-label">Skills</span>
+            </a>
+            <a href="#portfolio" class="sidebar-link" data-target="portfolio">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+                <span class="sidebar-label">Portfolio</span>
+            </a>
+            <a href="#contact" class="sidebar-link" data-target="contact">
+                <svg class="sidebar-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                    <polyline points="3 7 12 13 21 7"></polyline>
+                </svg>
+                <span class="sidebar-label">Contact</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-status" title="Savar, Dhaka, Bangladesh">
+                <span class="coord-dot" aria-hidden="true"></span>
+                <span class="sidebar-status-text">Savar, BD</span>
+            </div>
+            <a href="https://github.com/MI-Musanna" target="_blank" rel="noopener noreferrer" class="sidebar-github-link" title="GitHub Profile" aria-label="GitHub Profile">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+            </a>
+        </div>
+    </aside>
+
+    <div class="page-shell">
+    <!-- Header & Non-Sticky Top Bar -->
     <header class="header">
         <nav class="navbar" id="navbar">
-            <a href="#home" class="brand-logo" aria-label="Mahdi Islam Musanna Portfolio Home">
+            <a href="#home" class="brand-logo header-brand" aria-label="Mahdi Islam Musanna Portfolio Home">
                 <div class="logo-badge">
                     <img src="favicon.png" alt="MI Emblem" class="logo-img">
                 </div>
                 <span class="logo-text">MI<span class="mint-dot">.</span></span>
             </a>
+
+            <div class="header-meta" aria-label="Portfolio Context">
+                <span class="header-meta-name">Mahdi Islam Musanna</span>
+                <span class="header-meta-sep">/</span>
+                <span class="header-meta-sub">Portfolio 2026</span>
+            </div>
 
             <div class="nav-links-wrapper" id="navLinksWrapper">
                 <ul class="nav-links">
@@ -66,7 +134,7 @@
                     <ion-icon name="chatbubbles-outline" class="btn-icon"></ion-icon>
                     <span>Let's Talk</span>
                 </a>
-                <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
+                <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinksWrapper">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -242,24 +310,30 @@
                     <p class="bento-text">
                         I am a Computer Science and Technology (CST) student forging an interdisciplinary path across software development, digital automation, and tech entrepreneurship. Rather than following orthodox paths, I started from absolute ground zero—dissecting logic patterns, experimenting with Python scripting, and adopting modern AI-assisted engineering ("vibe coding") to turn ideas into deployed software.
                     </p>
-                    <p class="bento-text">
-                        Beyond the code editor, I direct visual media pipelines using DaVinci Resolve and Canva. My vision is clear: bridge high-utility engineering with sharp, engaging content production that educates and solves real everyday problems.
-                    </p>
+                    <div class="mobile-collapse-body" id="aboutCollapseBody">
+                        <p class="bento-text">
+                            Beyond the code editor, I direct visual media pipelines using DaVinci Resolve and Canva. My vision is clear: bridge high-utility engineering with sharp, engaging content production that educates and solves real everyday problems.
+                        </p>
 
-                    <div class="bento-highlights">
-                        <div class="highlight-item">
-                            <ion-icon name="checkmark-circle-outline"></ion-icon>
-                            <span>Rigorous logic building with Python fundamentals</span>
-                        </div>
-                        <div class="highlight-item">
-                            <ion-icon name="checkmark-circle-outline"></ion-icon>
-                            <span>Rapid AI-augmented prototyping & workflow automation</span>
-                        </div>
-                        <div class="highlight-item">
-                            <ion-icon name="checkmark-circle-outline"></ion-icon>
-                            <span>Production-focused video editing & graphic communication</span>
+                        <div class="bento-highlights">
+                            <div class="highlight-item">
+                                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                                <span>Rigorous logic building with Python fundamentals</span>
+                            </div>
+                            <div class="highlight-item">
+                                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                                <span>Rapid AI-augmented prototyping & workflow automation</span>
+                            </div>
+                            <div class="highlight-item">
+                                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                                <span>Production-focused video editing & graphic communication</span>
+                            </div>
                         </div>
                     </div>
+                    <button type="button" class="mobile-read-more-btn" id="aboutToggleBtn" aria-expanded="false" aria-controls="aboutCollapseBody">
+                        <span>Read more</span>
+                        <ion-icon name="chevron-down-outline" aria-hidden="true"></ion-icon>
+                    </button>
                 </div>
 
                 <!-- Bento Card 2: Interactive Terminal Widget -->
@@ -348,6 +422,7 @@
                             <span class="tier-chip chip-active">● ACTIVE PRODUCTION</span>
                         </div>
                         <span class="tier-meta">Production-Grade & Daily Stack</span>
+                        <button type="button" class="tier-details-toggle" aria-expanded="false">Details</button>
                     </div>
                     <p class="tier-description">
                         Capabilities and tools deployed daily for active engineering, automated workflows, and digital media production.
@@ -478,6 +553,7 @@
                             <span class="tier-chip chip-roadmap">⚡ RESEARCH ROADMAP</span>
                         </div>
                         <span class="tier-meta">Active Horizons & Experimentation</span>
+                        <button type="button" class="tier-details-toggle" aria-expanded="false">Details</button>
                     </div>
                     <p class="tier-description">
                         Engineering frontiers under continuous study—scaling toward production systems, native toolchains, and studio-grade media suites.
@@ -535,23 +611,28 @@
                 <ul class="filter-nav" id="portfolioFilters" role="tablist">
                     <li class="filter-btn active" data-filter="all" role="tab" tabindex="0">
                         <ion-icon name="apps-outline"></ion-icon>
-                        <span>All Projects</span>
+                        <span class="filter-label-desktop">All Projects</span>
+                        <span class="filter-label-mobile">All</span>
                     </li>
                     <li class="filter-btn" data-filter="web" role="tab" tabindex="0">
                         <ion-icon name="globe-outline"></ion-icon>
-                        <span>Web Systems</span>
+                        <span class="filter-label-desktop">Web Systems</span>
+                        <span class="filter-label-mobile">Web</span>
                     </li>
                     <li class="filter-btn" data-filter="app" role="tab" tabindex="0">
                         <ion-icon name="phone-portrait-outline"></ion-icon>
-                        <span>App & Sync</span>
+                        <span class="filter-label-desktop">App & Sync</span>
+                        <span class="filter-label-mobile">App</span>
                     </li>
                     <li class="filter-btn" data-filter="ai" role="tab" tabindex="0">
                         <ion-icon name="sparkles-outline"></ion-icon>
-                        <span>AI & Automation</span>
+                        <span class="filter-label-desktop">AI & Automation</span>
+                        <span class="filter-label-mobile">AI</span>
                     </li>
                     <li class="filter-btn" data-filter="creative" role="tab" tabindex="0">
                         <ion-icon name="newspaper-outline"></ion-icon>
-                        <span>Creative & Media</span>
+                        <span class="filter-label-desktop">Creative & Media</span>
+                        <span class="filter-label-mobile">Creative</span>
                     </li>
                 </ul>
             </div>
@@ -929,12 +1010,13 @@
                     <a href="#home">Home</a>
                     <a href="#about">About</a>
                     <a href="#skills">Skills</a>
-                    <a href="#portfolio">Projects</a>
+                    <a href="#portfolio">Portfolio</a>
                     <a href="#contact">Contact</a>
                 </div>
             </div>
         </div>
     </footer>
+    </div>
 
     <!-- Mobile Floating Quick-Action Navigation Dock -->
     <nav class="mobile-dock" aria-label="Mobile quick actions">
@@ -952,7 +1034,7 @@
         </a>
         <a href="#portfolio" class="dock-item" data-target="portfolio" title="Portfolio">
             <ion-icon name="grid-outline"></ion-icon>
-            <span>Work</span>
+            <span>Portfolio</span>
         </a>
         <a href="#contact" class="dock-item" data-target="contact" title="Contact">
             <ion-icon name="mail-outline"></ion-icon>
@@ -964,6 +1046,6 @@
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
     <!-- Application Script -->
-    <script src="script.js?v=2026.5"></script>
+    <script src="script.js?v=2026.6"></script>
 </body>
 </html>
