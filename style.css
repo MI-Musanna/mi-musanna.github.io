@@ -2246,7 +2246,12 @@ main {
         display: flex;
     }
     .nav-actions .btn-header-cta {
-        display: none;
+        display: inline-flex;
+        padding: 7px 14px;
+        font-size: 0.78rem;
+    }
+    .nav-actions .btn-header-cta .btn-icon {
+        font-size: 0.95rem;
     }
     .hero-section {
         padding: 28px 4% 44px;
@@ -2273,30 +2278,12 @@ main {
     .contact-wrapper {
         grid-template-columns: 1fr;
     }
-    .nav-links-wrapper {
+    .nav-links-wrapper,
+    .nav-links-wrapper.open {
         display: none;
     }
     .mobile-toggle {
-        display: flex;
-    }
-    
-    /* Mobile Drawer */
-    .nav-links-wrapper.open {
-        display: block;
-        position: absolute;
-        top: calc(100% + 10px);
-        left: 0;
-        width: 100%;
-        background: rgba(10, 14, 23, 0.98);
-        border: 1px solid var(--border-card-light);
-        border-radius: var(--radius-lg);
-        padding: 24px;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-        z-index: 1001;
-    }
-    .nav-links-wrapper.open .nav-links {
-        flex-direction: column;
-        gap: 18px;
+        display: none;
     }
     .mobile-dock {
         display: flex;
@@ -2344,23 +2331,35 @@ main {
         grid-template-columns: 1fr;
         gap: 14px;
     }
-    .bento-tile-main,
-    .bento-tile-profile,
-    .bento-tile-stack {
+    .hero-bento-grid .bento-tile-main,
+    .hero-bento-grid .bento-tile-profile,
+    .hero-bento-grid .bento-tile-stack {
         grid-column: span 12;
         width: 100%;
     }
-    .bento-tile-main {
-        padding: 24px 18px;
-    }
-    .bento-tile-profile {
+    .hero-bento-grid .bento-tile-main {
+        align-items: center;
+        text-align: center;
         padding: 20px 16px;
+    }
+    .hero-bento-grid .bento-tile-profile {
+        padding: 18px 16px 16px;
     }
     .bento-tile-stack {
         padding: 14px 16px;
     }
     .hero-name {
         font-size: 2.2rem;
+    }
+    .hero-sub-divider {
+        display: none;
+    }
+    .hero-sub-role {
+        display: block;
+        margin-top: 2px;
+    }
+    .hero-cta-group {
+        justify-content: center;
     }
     .hero-bio {
         font-size: 0.96rem;
@@ -2395,18 +2394,24 @@ main {
         border-radius: 9999px;
     }
 
-    .stack-strip-inner {
+    .hero-bento-grid .stack-strip-inner {
         flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-    }
-    .stack-pills-list {
-        width: 100%;
+        align-items: center;
         gap: 8px;
     }
+    .hero-bento-grid .stack-pills-list {
+        width: 100%;
+        justify-content: center;
+        gap: 6px;
+    }
     .stack-pill {
-        font-size: 0.76rem;
-        padding: 6px 11px;
+        font-size: 0.7rem;
+        padding: 5px 9px;
+        gap: 5px;
+        white-space: nowrap;
+    }
+    .stack-pill ion-icon {
+        font-size: 0.85rem;
     }
 
     /* Metrics Strip 2x2 */
@@ -2665,9 +2670,6 @@ main {
     .brand-logo .logo-text {
         font-size: 1.25rem;
     }
-    .bento-tile-main {
-        padding: 22px 16px;
-    }
     .hero-name {
         font-size: 2rem;
     }
@@ -2685,10 +2687,6 @@ main {
     .hero-cta-group .btn-primary,
     .hero-cta-group .btn-secondary {
         width: 100%;
-        justify-content: center;
-    }
-    .stack-pill {
-        flex: 1 1 auto;
         justify-content: center;
     }
     .bento-card, .tier-block, .contact-info-panel, .contact-form-panel {
